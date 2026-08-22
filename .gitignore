@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+*.egg
+
+# Envs / IDE
+.venv/
+venv/
+.env
+.idea/
+.vscode/
+*.swp
+
+# Runtime artifacts (regenerable)
+cache/
+act_scales/
+grad_info/
+log/
+logs/
+outputs*/
+eval_outputs*/
+results/
+ARTIFACTS/
+
+# Vendored / unused eval harness (use pip lmms-eval instead)
+lm_eval/
+
+# Local dataset copies (use HF_HOME data paths)
+dataset/
+download_coco_128.py
+download_coco_128.log
+
+# Checkpoints & dumps
+*.pth
+*.pt
+
+# Eval dumps
+**/answers_*.jsonl
+**/samples_*.json
+**/log_rank*.txt
+
+# OS
+.DS_Store
+Thumbs.db
