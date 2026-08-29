@@ -26,6 +26,7 @@ outputs*/
 eval_outputs*/
 results/
 ARTIFACTS/
+log_*.txt
 
 # Vendored / unused eval harness (use pip lmms-eval instead)
 lm_eval/

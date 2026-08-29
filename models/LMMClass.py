@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import os
 import transformers
 import torch
 from .models_utils import BaseLM, find_layers
@@ -83,6 +84,16 @@ class LMMClass(lmms):
             self.processor = AutoProcessor.from_pretrained(model_path)
             self._tokenizer = self.processor.tokenizer
             self.tokenizer = self._tokenizer
+            # VLM_MAX_PIXELS caps the default image size (e.g. 1048576 = 1MP) to avoid
+            # quadratic vision-token blowup on large images (MMMU charts). OCRBench keeps
+            # the model default (12845056) when the env var is unset to preserve small text.
+            _max_px = os.environ.get("VLM_MAX_PIXELS", "")
+            if _max_px:
+                try:
+                    self.processor.image_processor.max_pixels = int(_max_px)
+                    print(f"[LMMClass] capped image max_pixels -> {_max_px}")
+                except Exception as e:
+                    print(f"[LMMClass] VLM_MAX_PIXELS override skipped: {e}")
             self.system_prompt = "You are a helpful assistant."
 
             self.batch_size_per_gpu = 1
