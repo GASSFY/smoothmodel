@@ -703,6 +703,11 @@ def masquant(
         # smooth_and_quant_inplace(qlayer, args, is_llama)
         if args.epochs>0:
             # update input of quantization model
+            # 训练循环中每个 forward 前都会 truncate_scale（保证 |smooth_scale| >= 1e-2，避免
+            # input/s 在 fp16 下溢出）。但最后一次 AdamW step 发生在最后一次 truncate 之后，
+            # 其更新可能把某个 scale 推入接近 0 的量级；此处（传播 forward + ckpt 保存前）再
+            # truncate 一次，保证进入后续层与 ckpt 的 scale 与训练时的不变量一致。
+            truncate_scale(qlayer, args)
             with torch.no_grad():
                 # with torch.cuda.amp.autocast():
                 with traincast():

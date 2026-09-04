@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Re-run PLAIN masquant (no AdaMAS extras) W4A16 train + 4-benchmark eval for Qwen2.5-VL-7B.
-# Purpose: verify the previously recorded masquant W4A16 baselines
-#   (MMMU 0.4433 / RWQA 0.6431 / OCRBench 0.714 / AI2D 0.7934) reproduce,
-#   confirming AdaMAS extras did not alter the original masquant path.
+# Re-run PLAIN masquant (no AdaMAS extras) train + 4-benchmark eval for Qwen2.5-VL-7B.
+# Env overrides: WBITS ABITS POSTFIX TASKS SKIP_TRAIN (defaults = W4A16, preserving
+# the previously recorded masquant W4A16 baselines
+#   MMMU 0.4433 / RWQA 0.6431 / OCRBench 0.714 / AI2D 0.7934).
 # plain masquant flags = --let --loss_multi_modal_mae_alpha  (AdaMAS extras removed)
 # Same eval settings as AdaMAS run (per-task gen + 1MP cap for MMMU/AI2D, sdpa, split_scales).
 set -u
@@ -28,12 +28,12 @@ OUT_ROOT="${OUT_ROOT:-./outputs_w4a16}"
 CACHE_DIR="${CACHE_DIR:-./cache}"
 NSAMPLES="${NSAMPLES:-128}"
 EPOCHS="${EPOCHS:-2}"
-WBITS=4
-ABITS=16
+WBITS="${WBITS:-4}"
+ABITS="${ABITS:-16}"
 GPU_ID="${GPU_ID:-0}"
 ATTN="${ATTN:-sdpa}"
 LIMIT="${LIMIT:-1.0}"
-POSTFIX="${POSTFIX:-masquant_w4a16}"
+POSTFIX="${POSTFIX:-masquant_w${WBITS}a${ABITS}}"
 SKIP_TRAIN="${SKIP_TRAIN:-0}"
 
 # Per-task max_new_tokens; MMMU/AI2D get the 1MP cap (same as AdaMAS run), OCRBench keeps full res.
@@ -41,7 +41,7 @@ declare -A GENMAP=( [mmmu_val]=16 [realworldqa]=16 [ocrbench]=128 [ai2d]=16 )
 TASKS="${TASKS:-mmmu_val,realworldqa,ocrbench,ai2d}"
 
 STAMP="$(date +%Y%m%d_%H%M%S)"
-LOG_DIR="${ROOT_DIR}/log/qwen7b_w4a16_masquant_eval_${STAMP}"
+LOG_DIR="${ROOT_DIR}/log/qwen7b_w${WBITS}a${ABITS}_masquant_eval_${STAMP}"
 mkdir -p "${LOG_DIR}" "${OUT_ROOT}" "${CACHE_DIR}" ./act_scales
 
 export CUDA_VISIBLE_DEVICES="${GPU_ID}"
@@ -72,7 +72,7 @@ if [[ "${SKIP_TRAIN}" == "1" ]]; then
   [[ -f "${CKPT:-}" ]] || { echo "[FATAL] no ckpt found"; exit 1; }
   echo "[SKIP TRAIN] ${CKPT}" | tee "${LOG_DIR}/train.log"
 else
-  echo "======== W4A16 plain masquant TRAIN ========" | tee "${LOG_DIR}/train.log"
+  echo "======== W${WBITS}A${ABITS} plain masquant TRAIN ========" | tee "${LOG_DIR}/train.log"
   python main.py \
     --model "${MODEL}" \
     --mode train \
